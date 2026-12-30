@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATA EARN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#080808;color:white;font-family:Arial;display:grid;place-items:center;padding:20px}
+.wrap{width:100%;max-width:390px}
+.brand{text-align:center;margin-bottom:25px}
+.logo{width:76px;height:76px;border:2px solid white;border-radius:50%;display:grid;place-items:center;margin:auto auto 14px;font-size:25px;font-weight:bold}
+h1{font-size:25px;letter-spacing:2px}
+.sub{color:#999;font-size:13px}
+.card{background:#141414;border:1px solid #292929;border-radius:18px;padding:23px}
+h2{font-size:19px}
+label{display:block;color:#bbb;font-size:12px;margin:14px 0 7px}
+input{width:100%;background:#090909;border:1px solid #333;border-radius:10px;padding:14px;color:white;font-size:15px}
+button{width:100%;border:0;border-radius:10px;padding:14px;margin-top:14px;background:#f2f2f2;color:#090909;font-weight:bold;font-size:15px}
+.secondary{background:#242424;color:white;border:1px solid #3a3a3a}
+#message{min-height:20px;color:#ddd;font-size:13px;margin-top:14px;text-align:center}
+.small{font-size:11px;color:#777;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="brand">
+<div class="logo">DE</div>
+<h1>DATA EARN</h1>
+<div class="sub">USER ACCOUNT</div>
+</header>
+<section class="card">
+<h2 id="heading">Sign in</h2>
+<form id="authForm">
+<label>Email address</label>
+<input id="email" type="email" autocomplete="email" placeholder="Enter your email" required>
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter password" required>
+<button id="mainBtn" type="submit">LOGIN</button>
+</form>
+<button class="secondary" id="toggleBtn" type="button">CREATE ACCOUNT</button>
+<button class="secondary" id="resetBtn" type="button">FORGOT PASSWORD?</button>
+<div id="message"></div>
+</section>
+<p class="small">Secure sign-in powered by Firebase Authentication.</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+getAuth,signInWithEmailAndPassword,
+createUserWithEmailAndPassword,sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCY70dCJyCzEN6RRyx13NZYGALJHaDEak",
+authDomain:"data-earn-3a297.firebaseapp.com",
+projectId:"data-earn-3a297",
+storageBucket:"data-earn-3a297.firebasestorage.app",
+messagingSenderId:"1074563897520",
+appId:"1:1074563897520:web:3dd7a9f938881342ba0375"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+const form=document.getElementById("authForm");
+const email=document.getElementById("email");
+const password=document.getElementById("password");
+const message=document.getElementById("message");
+const mainBtn=document.getElementById("mainBtn");
+const toggleBtn=document.getElementById("toggleBtn");
+const resetBtn=document.getElementById("resetBtn");
+const heading=document.getElementById("heading");
+let createMode=false;
+
+toggleBtn.onclick=()=>{
+createMode=!createMode;
+heading.textContent=createMode?"Create account":"Sign in";
+mainBtn.textContent=createMode?"CREATE ACCOUNT":"LOGIN";
+toggleBtn.textContent=createMode?"BACK TO LOGIN":"CREATE ACCOUNT";
+password.autocomplete=createMode?"new-password":"current-password";
+message.textContent="";
+};
+
+form.onsubmit=async(e)=>{
+e.preventDefault();
+mainBtn.disabled=true;
+message.textContent="Please wait...";
+try{
+if(createMode){
+await createUserWithEmailAndPassword(auth,email.value.trim(),password.value);
+message.textContent="Account created and signed in successfully.";
+}else{
+await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+message.textContent="Login successful.";
+}
+}catch(error){
+const errors={
+"auth/invalid-email":"Invalid email address.",
+"auth/user-not-found":"Account not found. Create an account first.",
+"auth/wrong-password":"Incorrect password.",
+"auth/invalid-credential":"Email or password is incorrect.",
+"auth/email-already-in-use":"Email already registered.",
+"auth/weak-password":"Password must be at least 6 characters.",
+"auth/network-request-failed":"Check your internet connection.",
+"auth/too-many-requests":"Too many attempts. Try later."
+};
+message.textContent=errors[error.code]||error.message;
+}finally{
+mainBtn.disabled=false;
+}
+};
+
+resetBtn.onclick=async()=>{
+if(!email.value.trim()){
+message.textContent="Enter your email address first.";
+return;
+}
+try{
+await sendPasswordResetEmail(auth,email.value.trim());
+message.textContent="Password reset email sent. Check your inbox.";
+}catch(error){
+message.textContent=error.message;
+}
+};
+</script>
+</body>
+</html>
